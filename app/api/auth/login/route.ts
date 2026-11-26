@@ -12,7 +12,7 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
-  const limited = limitPublic(request, "login", 15, 10 * 60 * 1000);
+  const limited = limitPublic(request, "login", 60, 10 * 60 * 1000);
   if (limited) return limited;
   try {
     const body = schema.parse(await readJson(request));
