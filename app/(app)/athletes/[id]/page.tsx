@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/AppShell";
 import { EmptyState, formatDistance, formatDuration } from "@/components/Charts";
+import { FollowButton } from "@/components/FollowButton";
 import { CalendarIcon, ElevationIcon, FlameIcon, RouteIcon } from "@/components/Icons";
 import { connectDB } from "@/lib/db";
 import { formatDay } from "@/lib/format";
@@ -43,9 +44,15 @@ export default async function AthletePage({
                 {athlete.location || "Somewhere on the map"} · joined {formatDay(athlete.joinedAt)}
               </p>
             </div>
-            <div className="ml-auto flex gap-5 text-sm">
+            <div className="ml-auto flex items-center gap-5 text-sm">
               <span><strong className="num font-semibold text-ink">{athlete.stats.followers}</strong> <span className="text-muted">followers</span></span>
               <span><strong className="num font-semibold text-ink">{athlete.stats.following}</strong> <span className="text-muted">following</span></span>
+              <FollowButton
+                athleteId={athlete.id}
+                initiallyFollowing={athlete.isFollowing}
+                signedIn={Boolean(viewer)}
+                isSelf={viewer?.id === athlete.id}
+              />
             </div>
           </div>
           <p className="mt-5 max-w-2xl text-sm leading-6 text-muted">

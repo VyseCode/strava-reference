@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
+import { Types } from "mongoose";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/AppShell";
 import { AreaChart, EmptyState, formatDistance, formatDuration, formatPace } from "@/components/Charts";
 import { ClockIcon, ElevationIcon, FlameIcon, KudosIcon, CommentIcon, PaceIcon } from "@/components/Icons";
 import { DeleteActivityButton } from "@/components/DeleteActivityButton";
+import { EngagementPanel } from "@/components/EngagementPanel";
 import { getMapAdapter } from "@/lib/adapters/map";
 import { connectDB } from "@/lib/db";
 import { formatDay, formatClock } from "@/lib/format";
 import { getViewer } from "@/lib/viewer";
-import { getActivityDetail } from "@/lib/queries";
+import { getActivityDetail, getComments, getKudos, viewerKudos } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "Activity",
@@ -26,6 +28,11 @@ export default async function ActivityDetailPage({
   const viewer = await getViewer();
   const activity = await getActivityDetail(id, viewer?.id ?? "");
   if (!activity) notFound();
+  const [kudos, comments, liked] = await Promise.all([
+    getKudos(id),
+    getComments(id, viewer?.id ?? ""),
+    viewerKudos([new Types.ObjectId(id)], viewer?.id ?? ""),
+  ]);
 
   const isOwner = Boolean(viewer && viewer.id === activity.athlete.id);
   const route = getMapAdapter().renderRoute(
@@ -145,6 +152,16 @@ export default async function ActivityDetailPage({
           </section>
         </div>
       </div>
+
+      <EngagementPanel
+        activityId={activity.id}
+        signedIn={Boolean(viewer)}
+        viewerId={viewer?.id ?? ""}
+        initialKudos={kudos}
+        initialComments={comments}
+        initialLiked={liked.has(id)}
+        initialKudosCount={activity.kudosCount}
+      />
     </div>
   );
 }

@@ -306,6 +306,24 @@ export async function getActivityDetail(
   };
 }
 
+export async function getVisibleActivityOwner(
+  id: string,
+  viewerId: string,
+): Promise<string | null> {
+  if (!Types.ObjectId.isValid(id)) return null;
+  const activity = (await Activity.findById(id)
+    .select("owner privacy")
+    .lean()) as unknown as { owner: Types.ObjectId; privacy: Privacy } | null;
+  if (!activity) return null;
+  const ownerId = activity.owner.toString();
+  if (activity.privacy === "public") return ownerId;
+  if (viewerId === ownerId) return ownerId;
+  if (activity.privacy === "followers" && (await isFollowing(viewerId, ownerId))) {
+    return ownerId;
+  }
+  return null;
+}
+
 export async function getActivityOwner(id: string): Promise<string | null> {
   if (!Types.ObjectId.isValid(id)) return null;
   const doc = (await Activity.findById(id).select("owner").lean()) as unknown as {
