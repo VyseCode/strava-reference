@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { rateLimit } from "@/lib/rate-limit";
 
 export function ok<T>(data: T, status = 200) {
   return NextResponse.json(data, { status });
@@ -55,6 +56,20 @@ export function clampPagination(
     : 20;
   const cursor = rawCursor && rawCursor.trim() ? rawCursor.trim() : undefined;
   return cursor ? { limit, cursor } : { limit };
+}
+
+export function limitPublic(
+  request: Request,
+  name: string,
+  limit = 20,
+  windowMs = 10 * 60 * 1000,
+): NextResponse | null {
+  const result = rateLimit(`${name}:${clientKey(request)}`, limit, windowMs);
+  if (result.allowed) return null;
+  return NextResponse.json(
+    { error: `Too many requests. Try again in ${result.retryAfterS}s.` },
+    { status: 429, headers: { "Retry-After": String(result.retryAfterS) } },
+  );
 }
 
 export function clientKey(request: Request): string {

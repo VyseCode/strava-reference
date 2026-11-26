@@ -1,26 +1,46 @@
 @import "tailwindcss";
 
+@theme {
+  --color-paper: #f4f3ee;
+  --color-card: #fffefa;
+  --color-ink: #172521;
+  --color-muted: #61706b;
+  --color-pine: #12624f;
+  --color-pine-dark: #0a4537;
+  --color-clay: #bd5730;
+  --color-mist: #dde3dc;
+  --color-sand: #e9e4d6;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+}
+
+::selection {
+  background: #cfe0d8;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-clay);
+  outline-offset: 2px;
+}
+
+.num {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.topo {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%2312624f' stroke-opacity='.11' stroke-width='1'%3E%3Cpath d='M-20 40 Q40 5 100 40 T220 40'/%3E%3Cpath d='M-20 62 Q40 27 100 62 T220 62'/%3E%3Cpath d='M-20 84 Q40 49 100 84 T220 84'/%3E%3Cpath d='M-20 106 Q40 71 100 106 T220 106'/%3E%3Cpath d='M-20 128 Q40 93 100 128 T220 128'/%3E%3Cpath d='M-20 150 Q40 115 100 150 T220 150'/%3E%3Cpath d='M-20 172 Q40 137 100 172 T220 172'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 220px 220px;
 }
