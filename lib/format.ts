@@ -38,6 +38,13 @@ export function formatClock(iso: string): string {
   });
 }
 
+export function challengeProgressLabel(type: string, value: number): string {
+  if (type === "distance") return formatDistance(value);
+  if (type === "duration") return formatDuration(value);
+  if (type === "activities") return `${value} sessions`;
+  return `${Math.round(value)} m`;
+}
+
 export function compactNumber(value: number): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 10_000) return `${Math.round(value / 1000)}k`;
